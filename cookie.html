@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cookie Clicker — Production, Upgrades, Rebirth 1Q, Family Tech Tree + Golden Cookie</title>
+<style>
+  :root{
+    --bg:#f2e9dc; --panel:#fff8ef; --accent:#d28b3a; --muted:#6b5f45;
+    --card-shadow:0 8px 20px rgba(20,10,0,0.06);
+    --panel-width:520px; --modal-bg:rgba(12,8,6,0.6);
+    --locked:#f7f4f1; --unlocked:#fffefb; --bought:#e7f7e9;
+    --gold:#f6d365; --gold-acc:#dba83a;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:#3b2a18}
+  .container{max-width:1200px;margin:28px auto;padding:18px;display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
+  .main{background:var(--panel);border-radius:12px;padding:24px;box-shadow:var(--card-shadow);display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+  .cookie{display:inline-block;font-size:180px;line-height:1;margin:0;padding:0;background:transparent;border:0;cursor:pointer;user-select:none;z-index:2;transition:filter .25s ease, transform .12s}
+  .cookie:active{transform:scale(.96)}
+  .cookie.frenzy{filter:drop-shadow(0 0 18px rgba(246,211,101,0.9)) saturate(1.1)}
+  .golden-cookie{
+    position:absolute;width:68px;height:68px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:30px;z-index:40;cursor:pointer;box-shadow:0 10px 24px rgba(200,140,30,0.18);border:3px solid rgba(220,170,40,0.12);
+    background:linear-gradient(180deg,#fff7e0,#fff1c0);transition:transform .12s, opacity .2s;
+  }
+  .golden-cookie.hidden{opacity:0;pointer-events:none}
+  .golden-cookie.blink{animation:goldPulse 1.2s infinite}
+  @keyframes goldPulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+  .score{margin-top:14px;text-align:center}.big{font-weight:900;font-size:28px;color:#3f2a18}.meta-row{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:6px}.mut{font-size:14px;color:#7b5f45}.small-btn{background:#fff;border:1px solid #ead7bf;padding:6px 8px;border-radius:8px;cursor:pointer;font-weight:700;color:#4a2f17}.small-btn:hover{background:#fff2e6}.buildings{margin-top:18px;width:100%;max-width:760px;background:#fff;border-radius:10px;padding:14px;box-shadow:0 8px 18px rgba(0,0,0,0.04);display:flex;justify-content:space-between;align-items:center}.btn{background:var(--accent);color:white;border:0;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:800}.side{display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:10px;padding:14px;box-shadow:var(--card-shadow);position:relative}.panel{position:fixed;right:0;top:50%;transform:translateY(-50%) translateX(calc(var(--panel-width) + 18px));width:var(--panel-width);height:80vh;background:linear-gradient(180deg,#fff,#fff8f0);border-left:1px solid #f1e6da;border-top-left-radius:12px;border-bottom-left-radius:12px;box-shadow:-18px 18px 40px rgba(12,8,6,0.08);transition:transform .32s cubic-bezier(.2,.9,.3,1);z-index:60;display:flex;flex-direction:column}.panel.open{transform:translateY(-50%) translateX(0)}.panel-handle{position:absolute;left:-56px;top:32%;width:56px;height:140px;border-radius:12px 0 0 12px;background:linear-gradient(180deg,#fff8f0,#fff);display:flex;align-items:center;justify-content:center;box-shadow:-6px 6px 16px rgba(0,0,0,0.06);cursor:pointer}.panel-handle .arrow{width:44px;height:44px;border-radius:10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;transform:rotate(180deg);transition:transform .2s}.panel.open .panel-handle .arrow{transform:rotate(0deg)}.panel-header{padding:12px;border-bottom:1px solid #f1e6da;display:flex;justify-content:space-between;align-items:center}.tabs{display:flex;gap:8px;align-items:center}.tab{padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:800;background:transparent;border:1px solid transparent;color:#4a2f17}.tab.active{background:linear-gradient(90deg,rgba(210,139,58,0.08),transparent);border-color:rgba(210,139,58,0.12)}.panel-body{padding:12px;overflow:auto;flex:1}.panel-footer{padding:12px;border-top:1px solid #f1e6da;background:linear-gradient(90deg,rgba(210,139,58,0.03),transparent)}.section-title{font-weight:900;color:#4a2f17;margin-bottom:8px}.muted{font-size:13px;color:#7b5f45}.settings-toggle{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:#fff;cursor:pointer;border:1px solid #ece0cf;font-weight:800;color:#4a2f17}.settings-panel{overflow:hidden;max-height:0;transition:max-height .32s ease,opacity .24s ease;opacity:0}.settings-panel.open{max-height:220px;opacity:1}.quick-stats-world{position:absolute;right:12px;top:12px;display:flex;align-items:center;gap:8px;cursor:pointer}.world-btn{background:#fff;padding:6px 8px;border-radius:10px;border:1px solid #ead7bf;display:flex;align-items:center;gap:8px}.world-btn .world-emoji{font-size:20px}.modal-backdrop{position:fixed;inset:0;background:var(--modal-bg);display:none;align-items:center;justify-content:center;z-index:120}.modal-backdrop.open{display:flex}.tech-modal{width:min(960px,96vw);max-height:86vh;background:#fff;border-radius:12px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,0.35);overflow:auto}.tech-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.tech-tree{display:flex;flex-direction:column;gap:18px}.tech-row{display:flex;gap:12px;align-items:flex-start}.tech-node{min-width:180px;max-width:220px;background:var(--locked);border:1px solid #efe6da;border-radius:10px;padding:10px;box-shadow:0 8px 18px rgba(0,0,0,0.04)}.tech-node.unlocked{background:var(--unlocked)}.tech-node.bought{background:var(--bought);border-color:#cfeace}.tech-name{font-weight:900;color:#3b2a18}.tech-desc{font-size:13px;color:#7b5f45;margin-top:6px}.tech-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.tech-prereq{font-size:12px;color:#8b7f69}.line-svg{width:100%;height:56px;overflow:visible}.connector{stroke:#cfc0a8;stroke-width:2;fill:none}.connector.locked{stroke-dasharray:4 3;opacity:0.6}.legend{display:flex;gap:8px;align-items:center;margin-top:8px}.legend .pill{padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #efe6da;font-size:13px}.center{display:flex;justify-content:center}.note{font-size:13px;color:#6b5f45;margin-top:8px}
+
+/* shop / upgrade styles */
+.shop-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;margin-bottom:8px;background:linear-gradient(180deg,#fff,#fffef7);border:1px solid #f0e6d7}
+.shop-emoji{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#fff;border-radius:8px;box-shadow:0 8px 18px rgba(0,0,0,0.06)}
+.upgrade-card{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:rgba(0,0,0,0.02);margin-bottom:10px}
+.upgrade-emoji{width:44px;height:44px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 8px 18px rgba(0,0,0,0.04)}
+.prod-upgrades-bar{margin-top:12px;border-top:1px dashed #efe6da;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.prod-upgrade-row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:#fff;border:1px solid #f3ead8}
+@media(max-width:980px){.container{grid-template-columns:1fr}.panel{display:none}.tech-modal{width:96vw}}
+</style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="Cookie clicker interface">
+    <main class="main" style="text-align:center">
+      <div style="position:relative;display:inline-block" id="cookieWrap">
+        <button id="cookieBtn" class="cookie" aria-label="Cookie" title="Click for cookies">🍪</button>
+        <div id="goldenCookie" class="golden-cookie hidden" aria-hidden="true" title="Golden Cookie">✨</div>
+      </div>
+
+      <div class="score">
+        <div class="big" id="cookies">0</div>
+
+        <div class="meta-row" role="group" aria-label="production info">
+          <div id="productionText" class="mut">0 cookies · CPS: 0</div>
+          <button id="openPanel" class="small-btn" title="Open Panel">Panel</button>
+        </div>
+
+        <div class="mut" id="multDisplay">Production multiplier: x1</div>
+      </div>
+
+      <div class="buildings" role="region" aria-label="Buildings" style="margin-top:18px;">
+        <div>
+          <div style="font-weight:900;color:#4a2f17">Buildings</div>
+          <div style="font-size:13px;color:#7b5f45">Buy buildings from the panel</div>
+        </div>
+        <div><button id="openPanelAlt" class="btn">Panel</button></div>
+      </div>
+    </main>
+
+    <aside class="side" aria-label="Quick Stats column">
+      <div class="card" role="status" aria-label="Quick Stats">
+        <h4 style="margin:0 0 8px 0">Quick Stats
+          <span class="quick-stats-world" id="worldToggle" title="Open Tech Tree">
+            <div class="world-btn" role="button" aria-haspopup="dialog" aria-expanded="false">
+              <div class="world-emoji">🌍</div>
+              <div style="font-weight:800;color:#4a2f17">World</div>
+            </div>
+          </span>
+        </h4>
+        <div class="muted">Cookies bought: <span id="bought">0</span></div>
+        <div class="muted">Total earned: <span id="total">0</span></div>
+        <div style="margin-top:10px;font-size:13px;color:#4a2f17">Prestige points: <strong id="prestigePoints">0</strong></div>
+      </div>
+
+      <div class="card" role="region" aria-label="Settings area" style="padding-bottom:12px">
+        <div id="settingsToggle" class="settings-toggle" role="button" aria-expanded="false">Settings ▾</div>
+        <div id="settingsPanel" class="settings-panel" aria-hidden="true">
+          <div class="settings-actions">
+            <button id="saveBtn" class="btn" data-action="save" style="background:#6aa84f;flex:1">Save</button>
+            <button id="restartBtn" class="btn" data-action="restart" style="background:#c0392b;flex:1">Restart</button>
+          </div>
+          <div style="font-size:12px;color:#7b5f45;margin-top:10px">Restart requires a second confirmation within 6s</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="panel" class="panel" aria-hidden="true">
+    <div class="panel-handle" id="panelHandle" role="button" aria-label="Toggle panel"><div class="arrow">›</div></div>
+
+    <div class="panel-header">
+      <div>
+        <div style="font-weight:900;color:#4a2f17">Control Panel</div>
+        <div style="font-size:13px;color:#7b5f45">Production · Upgrades · Rebirth</div>
+      </div>
+      <div>
+        <div class="tabs" role="tablist">
+          <div class="tab active" data-tab="production" id="tab-production">Production</div>
+          <div class="tab" data-tab="upgrades" id="tab-upgrades">Upgrades</div>
+          <div class="tab" data-tab="rebirth" id="tab-rebirth">Rebirth</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body" id="panelBody"></div>
+
+    <div class="panel-footer">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="muted">Owned: <strong id="footerOwned">0</strong></div>
+        <div class="muted">Total earned: <strong id="footerTotal">0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="techBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="tech-modal" role="document" aria-labelledby="techTitle">
+      <div class="tech-header">
+        <div>
+          <div id="techTitle" style="font-weight:900;color:#4a2f17">World Tech Tree</div>
+          <div style="font-size:13px;color:#7b5f45">Tech family tree — buy parents to unlock children. Techs persist through rebirths.</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;color:#7b5f45">Prestige points: <strong id="modalPrestige">0</strong></div>
+          <div style="margin-top:8px"><button id="closeTech" class="small-btn">Close</button></div>
+        </div>
+      </div>
+
+      <div class="section-title">Tech Tree</div>
+      <div id="techTree" class="tech-tree" aria-live="polite"></div>
+
+      <div class="note">Tip: buy a parent node to enable its children. Tech purchases persist across rebirths.</div>
+    </div>
+  </div>
+
+<script>
+/* Combined full build (production, upgrades, 1Q rebirth, family tech tree) with Golden Cookie added.
+   Golden cookie: spawns every 5-10 minutes, visible 2 minutes, gives +25% cookies or 1-min Frenzy 5×.
+*/
+
+// --- Constants & state ---
+const REBIRTH_THRESHOLD = 1e15; // 1Q
+const GOLD_SPAWN_MIN_MS = 5 * 60 * 1000; // 5 minutes
+const GOLD_SPAWN_MAX_MS = 10 * 60 * 1000; // 10 minutes
+const GOLD_VISIBLE_MS = 2 * 60 * 1000; // 2 minutes
+const FRENZY_MS = 60 * 1000; // 1 minute
+const FRENZY_MULT = 5;
+
+const state = {
+  cookies: 0,
+  totalEarned: 0,
+  bought: 0,
+  multiplier: 1,
+  prestigePoints: 0,
+  prestigeMultiplier: 1,
+  clickValueBonus: 0,
+  cps: 0,
+  lastTick: Date.now(),
+  goldenPresent: false,
+  goldenExpiresAt: 0,
+  frenzyActive: false,
+  frenzyExpiresAt: 0
+};
+
+// --- Full game data (restored) ---
+state.items = [
+  { id:'cursor', name:'Cursor', emoji:'🖱️', basePrice:15, price:15, cps:0.1, count:0, upgrades:[{ id:'cursor-speed', name:'Cursor Speed', price:100, effect:{type:'mult', val:1.5}, bought:0, max:5, desc:'+50% Cursor CPS per buy' }] },
+  { id:'grandma', name:'Grandma', emoji:'👵', basePrice:100, price:100, cps:1, count:0, upgrades:[{ id:'grandma-oven', name:'Better Ovens', price:500, effect:{type:'mult', val:2}, bought:0, max:1, desc:'x2 Grandma CPS' }] },
+  { id:'farm', name:'Farm', emoji:'🌾', basePrice:1100, price:1100, cps:8, count:0, upgrades:[{ id:'farm-fert', name:'Fertilize Plants', price:2000, effect:{type:'mult', val:2}, bought:0, max:3, desc:'Double Farm CPS per buy' }] },
+  { id:'factory', name:'Factory', emoji:'🏭', basePrice:12000, price:12000, cps:47, count:0, upgrades:[{ id:'factory-speed', name:'2x Production Speed', price:30000, effect:{type:'mult', val:2}, bought:0, max:1, desc:'Double Factory CPS' }] },
+  { id:'temple', name:'Cookie Temple', emoji:'🏛️', basePrice:250000, price:250000, cps:1400, count:0, upgrades:[] },
+  { id:'pyramid', name:'Cookie Pyramid', emoji:'🪦', basePrice:1000000, price:1000000, cps:7800, count:0, upgrades:[] },
+  { id:'country', name:'Cookie Country', emoji:'🏳️', basePrice:7500000, price:7500000, cps:45000, count:0, upgrades:[] },
+  { id:'world', name:'Cookie World', emoji:'🌍', basePrice:50000000, price:50000000, cps:260000, count:0, upgrades:[] },
+  { id:'milky', name:'Cookie Milky Way', emoji:'🌌', basePrice:300000000, price:300000000, cps:1450000, count:0, upgrades:[] },
+  { id:'universe', name:'Cookie Universe', emoji:'🪐', basePrice:2500000000, price:2500000000, cps:10000000, count:0, upgrades:[] },
+  { id:'nebula', name:'Cookie Nebula', emoji:'☄️', basePrice:1e10, price:1e10, cps:6e7, count:0, upgrades:[] },
+  { id:'cluster', name:'Star Cluster', emoji:'✨', basePrice:5e10, price:5e10, cps:3.2e8, count:0, upgrades:[] },
+  { id:'galaxy', name:'Cookie Galaxy', emoji:'🌀', basePrice:3e11, price:3e11, cps:1.9e9, count:0, upgrades:[] },
+  { id:'supercluster', name:'Supercluster', emoji:'🌠', basePrice:2e12, price:2e12, cps:1.2e10, count:0, upgrades:[] },
+  { id:'void', name:'Void Forge', emoji:'🕳️', basePrice:1e13, price:1e13, cps:7.5e10, count:0, upgrades:[] },
+  { id:'quantum', name:'Quantum Oven', emoji:'🧪', basePrice:8e13, price:8e13, cps:4.5e11, count:0, upgrades:[] },
+  { id:'multiverse', name:'Multiverse Mill', emoji:'🌌', basePrice:6e14, price:6e14, cps:2.6e12, count:0, upgrades:[] },
+  { id:'omniverse', name:'Omniverse Plant', emoji:'🕹️', basePrice:4e15, price:4e15, cps:1.7e13, count:0, upgrades:[] },
+  { id:'chronos', name:'Chrono Bakery', emoji:'⏳', basePrice:3e16, price:3e16, cps:1.1e14, count:0, upgrades:[] },
+  { id:'cosmosforge', name:'Cosmos Forge', emoji:'🔭', basePrice:1e17, price:1e17, cps:7e14, count:0, upgrades:[] }
+];
+
+state.prodUpgrades = [
+  { id:'global-1.2', name:'Global +20%', emoji:'✨', price:500, effect:{type:'global', val:1.2}, bought:0, max:10, desc:'Increase global production by 20%' },
+  { id:'global-1.5', name:'Global +50%', emoji:'🚀', price:2000, effect:{type:'global', val:1.5}, bought:0, max:5, desc:'Increase global production by 50%' },
+  { id:'global-2x',  name:'Global x2', emoji:'⚡', price:12000, effect:{type:'global', val:2}, bought:0, max:3, desc:'Double global production' }
+];
+
+// techs family
+const techs = [
+  { id:'t1', name:'Foundations', emoji:'🌱', cost:1, desc:'Small global boost; root tech', prereqs:[], apply: ()=>{ state.prestigeMultiplier *= 1.05; } },
+  { id:'t2', name:'Hand Engineering', emoji:'🖐️', cost:1, desc:'+1 click value', prereqs:['t1'], apply: ()=>{ state.clickValueBonus += 1; } },
+  { id:'t3', name:'Grandma Recipes', emoji:'👵', cost:2, desc:'+10% CPS', prereqs:['t1'], apply: ()=>{ state.prestigeMultiplier *= 1.10; } },
+  { id:'t4', name:'Factory Calibration', emoji:'🏭', cost:3, desc:'+25% to mid-tier CPS', prereqs:['t3'], apply: ()=>{ state.multiplier *= 1.10; } },
+  { id:'t5', name:'Temporal Synchrony', emoji:'⏳', cost:5, desc:'Small persistent CPS boost', prereqs:['t2','t3'], apply: ()=>{ state.multiplier *= 1.12; } },
+  { id:'t6', name:'Cosmic Kiln', emoji:'🔭', cost:8, desc:'Major CPS boost', prereqs:['t4','t5'], apply: ()=>{ state.multiplier *= 1.20; } },
+  { id:'t7', name:'Click Mastery', emoji:'💥', cost:6, desc:'Double click value', prereqs:['t2'], apply: ()=>{ state.clickValueBonus *= 2; } },
+  { id:'t8', name:'Economies of Scale', emoji:'📈', cost:10, desc:'Reduce building prices slightly', prereqs:['t4','t7'], apply: ()=>{ state.items.forEach(it=>{ it.basePrice = Math.max(1, Math.floor(it.basePrice * 0.95)); it.price = Math.max(1, Math.floor(it.price * 0.95)); }); } }
+];
+
+const boughtTechs = new Set();
+
+// --- DOM refs ---
+const cookieWrap = document.getElementById('cookieWrap');
+const cookieBtn = document.getElementById('cookieBtn');
+const goldenEl = document.getElementById('goldenCookie');
+const cookiesEl = document.getElementById('cookies');
+const productionText = document.getElementById('productionText');
+const multDisplay = document.getElementById('multDisplay');
+
+const openPanel = document.getElementById('openPanel');
+const openPanelAlt = document.getElementById('openPanelAlt');
+const panel = document.getElementById('panel');
+const panelHandle = document.getElementById('panelHandle');
+const panelBody = document.getElementById('panelBody');
+const tabs = document.querySelectorAll('.tab');
+
+const settingsToggle = document.getElementById('settingsToggle');
+const settingsPanel = document.getElementById('settingsPanel');
+const saveBtn = document.getElementById('saveBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+const worldToggle = document.getElementById('worldToggle');
+const techBackdrop = document.getElementById('techBackdrop');
+const techTree = document.getElementById('techTree');
+const modalPrestige = document.getElementById('modalPrestige');
+const closeTech = document.getElementById('closeTech');
+
+const boughtEl = document.getElementById('bought');
+const totalEl = document.getElementById('total');
+const prestigePointsEl = document.getElementById('prestigePoints');
+const footerOwned = document.getElementById('footerOwned');
+const footerTotal = document.getElementById('footerTotal');
+
+// --- Utilities ---
+function compact(n){
+  if(!isFinite(n)) return String(n);
+  const neg = n < 0;
+  const abs = Math.abs(n);
+  if(abs >= 1e15) return (neg?'-':'') + (abs/1e15).toFixed(2).replace(/\.00$/,'') + 'Q';
+  if(abs >= 1e12) return (neg?'-':'') + (abs/1e12).toFixed(2).replace(/\.00$/,'') + 'T';
+  if(abs >= 1e9) return (neg?'-':'') + (abs/1e9).toFixed(2).replace(/\.00$/,'') + 'B';
+  if(abs >= 1e6) return (neg?'-':'') + (abs/1e6).toFixed(2).replace(/\.00$/,'') + 'M';
+  if(abs >= 1e3) return (neg?'-':'') + (abs/1e3).toFixed(2).replace(/\.00$/,'') + 'K';
+  if(Math.abs(n) < 1 && n !== 0) return n.toFixed(2).replace(/\.00$/,'');
+  return Math.round(n*100)/100;
+}
+
+function getLocalMultiplier(it){
+  let localMult = 1;
+  (it.upgrades || []).forEach(u=>{
+    if(u.bought && u.effect?.type === 'mult'){
+      localMult *= Math.pow(u.effect.val, u.bought);
+    }
+  });
+  return localMult;
+}
+function getGlobalMultiplier(){
+  let global = 1;
+  state.prodUpgrades.forEach(u=>{
+    if(u.bought && u.effect?.type === 'global') global *= Math.pow(u.effect.val, u.bought);
+  });
+  return global;
+}
+function computeCPS(){
+  let total = 0;
+  state.items.forEach(it=>{
+    const local = getLocalMultiplier(it);
+    total += (it.cps || 0) * (it.count || 0) * local;
+  });
+  const global = getGlobalMultiplier();
+  const base = +(total * global * state.multiplier * state.prestigeMultiplier);
+  state.cps = +(base * (state.frenzyActive ? FRENZY_MULT : 1)).toFixed(6);
+}
+
+// --- Rendering: Production tab (full) ---
+let currentTab = 'production';
+function renderProductionTab(){
+  panelBody.innerHTML = '';
+  const title = document.createElement('div'); title.className='section-title'; title.textContent='Quick Buy Buildings';
+  panelBody.appendChild(title);
+
+  state.items.forEach(it=>{
+    const cpsPer = (it.cps || 0) * getLocalMultiplier(it) * getGlobalMultiplier() * state.multiplier * state.prestigeMultiplier * (state.frenzyActive ? FRENZY_MULT : 1);
+    const totalContribution = cpsPer * (it.count || 0);
+    const row = document.createElement('div'); row.className='shop-item';
+    row.innerHTML = `
+      <div class="shop-emoji">${it.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800;color:#4a2f17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.name}</div>
+        <div class="muted" style="font-size:12px">${it.desc || ''}</div>
+      </div>
+      <div style="text-align:right;min-width:160px">
+        <div style="font-weight:800">${compact(it.price)}</div>
+        <div class="shop-meta">Owned: <strong>${compact(it.count)}</strong> · <span style="display:block">Each: <strong>${compact(cpsPer)}</strong> CPS · Contrib: <strong>${compact(totalContribution)}</strong> CPS</span></div>
+        <div style="margin-top:6px"><button class="btn" data-buy="${it.id}" style="padding:6px 8px">Buy</button></div>
+      </div>
+    `;
+    panelBody.appendChild(row);
+  });
+
+  const sep = document.createElement('div'); sep.style.height='12px'; panelBody.appendChild(sep);
+
+  const selectCont = document.createElement('div'); selectCont.style.display='flex'; selectCont.style.gap='8px'; selectCont.style.marginBottom='8px';
+  const sel = document.createElement('select'); sel.style.flex='1';
+  state.items.forEach(it => { const o = document.createElement('option'); o.value=it.id; o.textContent=it.name; sel.appendChild(o); });
+  const openBtn = document.createElement('button'); openBtn.className='small-btn'; openBtn.textContent='Open'; openBtn.setAttribute('data-open-building','');
+  selectCont.appendChild(sel); selectCont.appendChild(openBtn); panelBody.appendChild(selectCont);
+
+  const buildsArea = document.createElement('div'); buildsArea.id='buildsArea'; buildsArea.className='muted'; buildsArea.textContent='Select a building and click Open to view upgrades';
+  panelBody.appendChild(buildsArea);
+
+  // Production-upgrade menu at bottom of production
+  const prodBar = document.createElement('div'); prodBar.className='prod-upgrades-bar';
+  const prodTitle = document.createElement('div'); prodTitle.style.fontWeight='800'; prodTitle.style.color='#4a2f17'; prodTitle.textContent = 'Production Upgrades';
+  prodBar.appendChild(prodTitle);
+  state.prodUpgrades.forEach(u=>{
+    const row = document.createElement('div'); row.className='prod-upgrade-row';
+    row.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div class="upgrade-emoji">${u.emoji}</div><div><div style="font-weight:800">${u.name}</div><div class="muted" style="font-size:12px">${u.desc}</div></div></div>
+                     <div style="text-align:right"><div style="font-weight:900">${compact(u.price)}</div><div style="margin-top:6px"><button class="btn" data-buy-prod="${u.id}" ${ (u.max && u.bought >= u.max) ? 'disabled' : '' }>Buy</button></div></div>`;
+    prodBar.appendChild(row);
+  });
+  panelBody.appendChild(prodBar);
+}
+
+// --- Upgrades tab ---
+function renderUpgradesTab(){
+  panelBody.innerHTML = '';
+  const title = document.createElement('div'); title.className='section-title'; title.textContent='Production Upgrades';
+  panelBody.appendChild(title);
+  state.prodUpgrades.forEach(u=>{
+    const card = document.createElement('div'); card.className='upgrade-card';
+    card.innerHTML = `<div class="upgrade-left"><div class="upgrade-emoji">${u.emoji || '✨'}</div><div style="min-width:0"><div style="font-weight:800">${u.name}</div><div class="muted" style="font-size:12px">${u.desc}</div></div></div>
+      <div style="text-align:right"><div style="font-weight:800">${compact(u.price)}</div><div style="font-size:12px;color:#7b5f45">Owned: ${u.bought}/${u.max ?? '∞'}</div></div>`;
+    const buy = document.createElement('button'); buy.className='btn'; buy.textContent='Buy'; buy.style.marginLeft='8px';
+    buy.disabled = (u.max && u.bought >= u.max);
+    buy.setAttribute('data-buy-prod', u.id);
+    card.appendChild(buy);
+    panelBody.appendChild(card);
+  });
+  const sep = document.createElement('div'); sep.style.height='12px'; panelBody.appendChild(sep);
+  const multBox = document.createElement('div'); multBox.className='muted';
+  multBox.innerHTML = `<div>Current multiplier: x${getGlobalMultiplier().toFixed(3)} · Prestige x${state.prestigeMultiplier.toFixed(3)}</div><div style="margin-top:6px;font-size:12px">Production upgrades here affect both click and CPS.</div>`;
+  panelBody.appendChild(multBox);
+}
+
+// --- Rebirth tab ---
+function renderRebirthTab(){
+  panelBody.innerHTML = '';
+  const title = document.createElement('div'); title.className='section-title'; title.innerHTML = 'Rebirth (Prestige) <span style="font-size:18px;margin-left:8px">🔁</span>';
+  panelBody.appendChild(title);
+  const potential = Math.floor(state.totalEarned / REBIRTH_THRESHOLD);
+  const info = document.createElement('div'); info.className='muted'; info.style.marginBottom='12px';
+  info.innerHTML = `Total earned: <strong>${compact(state.totalEarned)}</strong> · Prestige points owned: <strong>${state.prestigePoints}</strong> · Points on rebirth now: <strong>${potential}</strong> (1 per ${compact(REBIRTH_THRESHOLD)} total earned).`;
+  panelBody.appendChild(info);
+
+  const rebuy = document.createElement('div'); rebuy.style.display='flex'; rebuy.style.gap='8px'; rebuy.style.alignItems='center';
+  const rebuyBtn = document.createElement('button'); rebuyBtn.className='btn'; rebuyBtn.textContent='Rebirth Now 🔁'; rebuyBtn.setAttribute('data-action-rebirth','');
+  rebuy.appendChild(rebuyBtn); panelBody.appendChild(rebuy);
+
+  const sep = document.createElement('div'); sep.style.height='12px'; panelBody.appendChild(sep);
+  const note = document.createElement('div'); note.className='muted'; note.style.fontSize='13px';
+  note.textContent = 'Bought techs in the World Tech Tree persist through rebirths and remain owned.';
+  panelBody.appendChild(note);
+}
+
+// --- Tech tree (family) ---
+function isUnlocked(tech){
+  if(boughtTechs.has(tech.id)) return true;
+  if(!tech.prereqs || tech.prereqs.length===0) return true;
+  return tech.prereqs.every(pid => boughtTechs.has(pid));
+}
+function buildTechDepths(){
+  const placed = new Set();
+  const layers = [];
+  const queue = techs.filter(t => !t.prereqs || t.prereqs.length === 0).map(t=>t.id);
+  while(queue.length){
+    const layer = [];
+    const qlen = queue.length;
+    for(let i=0;i<qlen;i++){
+      const id = queue.shift();
+      if(placed.has(id)) continue;
+      layer.push(id);
+      placed.add(id);
+      techs.forEach(t=>{
+        if(!placed.has(t.id) && (t.prereqs||[]).includes(id)){
+          const allPlaced = t.prereqs.every(p => placed.has(p));
+          if(allPlaced && !queue.includes(t.id)) queue.push(t.id);
+        }
+      });
+    }
+    layers.push(layer);
+    techs.forEach(t=>{
+      if(!placed.has(t.id)){
+        const allPlaced = (t.prereqs||[]).every(p => placed.has(p));
+        if(allPlaced && !queue.includes(t.id)) queue.push(t.id);
+      }
+    });
+    if(layers.length > 30) break;
+  }
+  techs.forEach(t=>{ if(!placed.has(t.id)){ layers.push([t.id]); placed.add(t.id); }});
+  return layers;
+}
+function renderTechTree(){
+  techTree.innerHTML = '';
+  modalPrestige.textContent = state.prestigePoints;
+  const layers = buildTechDepths();
+  layers.forEach((layer, rowIndex) => {
+    const row = document.createElement('div'); row.className='tech-row'; row.style.justifyContent = 'center';
+    layer.forEach(id=>{
+      const t = techs.find(x=>x.id===id);
+      const unlocked = isUnlocked(t);
+      const bought = boughtTechs.has(t.id);
+      const node = document.createElement('div');
+      node.className = 'tech-node' + (unlocked ? ' unlocked' : '') + (bought ? ' bought' : '');
+      node.setAttribute('data-tech-id', t.id);
+      node.innerHTML = `<div class="tech-name">${t.emoji} ${t.name}</div>
+                        <div class="tech-desc">${t.desc}</div>
+                        <div class="tech-footer">
+                          <div class="tech-prereq">${t.prereqs && t.prereqs.length ? 'Requires: ' + t.prereqs.join(', ') : ''}</div>
+                          <div style="text-align:right"><div style="font-weight:900">${t.cost} pts</div>
+                          <div style="margin-top:6px"><button class="btn" data-buy-tech="${t.id}" ${(!unlocked || bought || state.prestigePoints < t.cost) ? 'disabled' : ''}>${bought ? 'Bought' : 'Buy'}</button></div></div>
+                        </div>`;
+      row.appendChild(node);
+    });
+    techTree.appendChild(row);
+    if(rowIndex < layers.length - 1){
+      const svgRow = document.createElement('div'); svgRow.className = 'line-svg center';
+      svgRow.innerHTML = '<svg width="100%" height="56" xmlns="http://www.w3.org/2000/svg"></svg>';
+      techTree.appendChild(svgRow);
+    }
+  });
+  setTimeout(drawConnectors, 40);
+}
+function drawConnectors(){
+  const svgContainers = Array.from(techTree.querySelectorAll('.line-svg'));
+  svgContainers.forEach((svgCont, idx) => {
+    const svg = svgCont.querySelector('svg');
+    svg.innerHTML = '';
+    const allRows = Array.from(techTree.querySelectorAll('.tech-row'));
+    const parentRow = allRows[idx];
+    const childRow = allRows[idx+1];
+    if(!parentRow || !childRow) return;
+    const parents = Array.from(parentRow.children);
+    const children = Array.from(childRow.children);
+    const parentCenters = parents.map(el => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width/2, y: r.bottom }; });
+    const childCenters = children.map(el => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width/2, y: r.top }; });
+    const parentMap = new Map(parentCenters.map(p => [p.el.getAttribute('data-tech-id'), p]));
+    const childMap = new Map(childCenters.map(c => [c.el.getAttribute('data-tech-id'), c]));
+    children.forEach(childEl => {
+      const childId = childEl.getAttribute('data-tech-id');
+      const t = techs.find(x=>x.id===childId);
+      if(!t || !t.prereqs) return;
+      t.prereqs.forEach(pid => {
+        const p = parentMap.get(pid);
+        const c = childMap.get(childId);
+        if(p && c){
+          const contRect = svgCont.getBoundingClientRect();
+          const startX = p.x - contRect.left;
+          const startY = 0;
+          const endX = c.x - contRect.left;
+          const endY = svg.clientHeight;
+          const midY = svg.clientHeight/2;
+          const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+          const d = `M ${startX} ${startY} C ${startX} ${midY} ${endX} ${midY} ${endX} ${endY}`;
+          path.setAttribute('d', d);
+          const unlocked = isUnlocked(t);
+          path.setAttribute('class', 'connector' + (unlocked ? '' : ' locked'));
+          svg.appendChild(path);
+        }
+      });
+    });
+  });
+}
+
+// --- Buying logic ---
+function buyBuilding(id){
+  const it = state.items.find(x=>x.id===id);
+  if(!it) return;
+  const price = Math.ceil(it.price);
+  if(state.cookies < price) return alert('Not enough cookies');
+  state.cookies -= price;
+  it.count += 1;
+  it.price = Math.ceil(it.price * 1.15);
+  state.bought += 1;
+  computeCPS();
+  updateUI();
+  if(currentTab==='production') renderProductionTab();
+}
+function buyBuildingUpgrade(buildingId, upgradeId){
+  const it = state.items.find(x=>x.id===buildingId);
+  if(!it) return;
+  const u = (it.upgrades || []).find(x=>x.id===upgradeId);
+  if(!u) return;
+  if(u.max && u.bought >= u.max) return alert('Max purchases reached');
+  const price = Math.ceil(u.price);
+  if(state.cookies < price) return alert('Not enough cookies');
+  state.cookies -= price;
+  u.bought += 1;
+  u.price = Math.ceil(u.price * 1.8);
+  computeCPS();
+  updateUI();
+  renderBuildingUpgrades(buildingId);
+}
+function buyProdUpgrade(id){
+  const u = state.prodUpgrades.find(x=>x.id===id);
+  if(!u) return;
+  if(u.max && u.bought >= u.max) return alert('Maxed');
+  const price = Math.ceil(u.price);
+  if(state.cookies < price) return alert('Not enough cookies');
+  state.cookies -= price;
+  u.bought += 1;
+  u.price = Math.ceil(u.price * 2);
+  computeCPS();
+  updateUI();
+  if(currentTab==='upgrades') renderUpgradesTab();
+  if(currentTab==='production') renderProductionTab();
+}
+function buyTech(id){
+  const t = techs.find(x=>x.id===id);
+  if(!t) return;
+  if(boughtTechs.has(t.id)) return alert('Already bought');
+  if(!isUnlocked(t)) return alert('Tech locked: buy prerequisites first');
+  if(state.prestigePoints < t.cost) return alert('Not enough prestige points');
+  state.prestigePoints -= t.cost;
+  try{ t.apply(); }catch(e){ console.error(e); }
+  boughtTechs.add(t.id);
+  saveGame();
+  updateUI();
+  renderTechTree();
+}
+
+// --- Rebirth ---
+function performRebirth(){
+  const points = Math.floor(state.totalEarned / REBIRTH_THRESHOLD);
+  if(points < 1) return alert('Not enough total earned to rebirth.');
+  if(!confirm(`Rebirth will reset cookies and bought buildings/upgrades but grant ${points} prestige points. Bought World techs will persist. Continue?`)) return;
+  state.prestigePoints += points;
+  state.cookies = 0;
+  state.totalEarned = 0;
+  state.bought = 0;
+  state.multiplier = 1;
+  state.frenzyActive = false;
+  state.frenzyExpiresAt = 0;
+  state.items.forEach(it=>{
+    it.count = 0;
+    it.price = it.basePrice;
+    (it.upgrades || []).forEach(u=>{ u.bought = 0; });
+  });
+  state.prodUpgrades.forEach(u=>{ u.bought = 0; });
+  computeCPS();
+  saveGame();
+  updateUI();
+  setTab('rebirth');
+  alert(`You gained ${points} prestige point(s).`);
+}
+
+// --- Panel & tabs wiring ---
+function setTab(tab){
+  currentTab = tab;
+  tabs.forEach(t=> t.classList.toggle('active', t.dataset.tab===tab));
+  if(tab==='production') renderProductionTab();
+  if(tab==='upgrades') renderUpgradesTab();
+  if(tab==='rebirth') renderRebirthTab();
+}
+function openPanelTab(tab='production'){ panel.classList.add('open'); panel.setAttribute('aria-hidden','false'); setTab(tab); }
+function closePanel(){ panel.classList.remove('open'); panel.setAttribute('aria-hidden','true'); }
+panelHandle.addEventListener('click', ()=> panel.classList.toggle('open'));
+openPanel.addEventListener('click', ()=> openPanelTab('production'));
+openPanelAlt.addEventListener('click', ()=> openPanelTab('production'));
+tabs.forEach(t=> t.addEventListener('click', ()=> setTab(t.dataset.tab)));
+settingsToggle.addEventListener('click', ()=> {
+  const open = settingsPanel.classList.toggle('open');
+  settingsToggle.setAttribute('aria-expanded', String(open));
+  settingsPanel.setAttribute('aria-hidden', String(!open));
+  settingsToggle.textContent = open ? 'Settings ▴' : 'Settings ▾';
+});
+
+// tech modal
+function openTechModal(){ techBackdrop.classList.add('open'); techBackdrop.setAttribute('aria-hidden','false'); worldToggle.querySelector('.world-btn').setAttribute('aria-expanded','true'); renderTechTree(); }
+function closeTechModal(){ techBackdrop.classList.remove('open'); techBackdrop.setAttribute('aria-hidden','true'); worldToggle.querySelector('.world-btn').setAttribute('aria-expanded','false'); }
+worldToggle.addEventListener('click', ()=> { if(techBackdrop.classList.contains('open')) closeTechModal(); else openTechModal(); });
+closeTech.addEventListener('click', closeTechModal);
+techBackdrop.addEventListener('click', (e)=> { if(e.target === techBackdrop) closeTechModal(); });
+
+// delegated click handler
+document.addEventListener('click', (e) => {
+  const inPanel = panelBody.contains(e.target);
+
+  const buyBtn = e.target.closest('[data-buy]');
+  if(buyBtn && inPanel){ const id = buyBtn.getAttribute('data-buy'); if(id) buyBuilding(id); return; }
+
+  const buyProd = e.target.closest('[data-buy-prod]');
+  if(buyProd && inPanel){ const id = buyProd.getAttribute('data-buy-prod'); if(id) buyProdUpgrade(id); return; }
+
+  const buyUp = e.target.closest('[data-buy-upgrade]');
+  if(buyUp && inPanel){ const val = buyUp.getAttribute('data-buy-upgrade'); if(val){ const [buildingId, upgradeId] = val.split('::'); buyBuildingUpgrade(buildingId, upgradeId); } return; }
+
+  const openBuildingBtn = e.target.closest('[data-open-building]');
+  if(openBuildingBtn && inPanel){ const sel = panelBody.querySelector('select'); if(sel) renderBuildingUpgrades(sel.value); return; }
+
+  const reb = e.target.closest('[data-action-rebirth]');
+  if(reb && inPanel){ performRebirth(); return; }
+
+  const buyTechBtn = e.target.closest('[data-buy-tech]');
+  if(buyTechBtn && (techBackdrop.contains(buyTechBtn) || panelBody.contains(buyTechBtn))){ const id = buyTechBtn.getAttribute('data-buy-tech'); if(id) buyTech(id); return; }
+
+  const save = e.target.closest('[data-action="save"]');
+  if(save){ saveGame(); const prev = save.textContent; save.textContent = 'Saved'; setTimeout(()=> save.textContent = prev, 900); return; }
+  const restart = e.target.closest('[data-action="restart"]');
+  if(restart){ triggerRestartButton(restart); return; }
+});
+
+// render building upgrades area
+function renderBuildingUpgrades(buildingId){
+  const it = state.items.find(x=>x.id===buildingId);
+  const area = document.getElementById('buildsArea');
+  if(!area) return;
+  area.innerHTML = '';
+  if(!it.upgrades || it.upgrades.length===0){ area.textContent = 'No upgrades for this building.'; return; }
+  it.upgrades.forEach(u=>{
+    const card = document.createElement('div'); card.className='upgrade-card';
+    card.innerHTML = `<div class="upgrade-left"><div class="upgrade-emoji">${u.emoji || '🔧'}</div><div style="min-width:0"><div style="font-weight:800">${u.name}</div><div class="muted" style="font-size:12px">${u.desc}</div></div></div>
+      <div style="text-align:right"><div style="font-weight:800">${compact(u.price)}</div><div style="font-size:12px;color:#7b5f45">Owned: ${u.bought}/${u.max ?? '∞'}</div></div>`;
+    const buyBtn = document.createElement('button'); buyBtn.className='btn'; buyBtn.textContent='Buy'; buyBtn.style.marginLeft = '8px';
+    buyBtn.disabled = (u.max && u.bought >= u.max);
+    buyBtn.setAttribute('data-buy-upgrade', `${it.id}::${u.id}`);
+    card.appendChild(buyBtn);
+    area.appendChild(card);
+  });
+}
+
+// restart helpers
+let restartPending = false;
+let restartTimer = null;
+function triggerRestartButton(btnElement){
+  if(!restartPending){
+    restartPending = true;
+    btnElement.classList.add('confirming');
+    const prev = btnElement.textContent;
+    btnElement.textContent = 'Confirm Restart';
+    restartTimer = setTimeout(()=> {
+      restartPending = false;
+      btnElement.classList.remove('confirming');
+      btnElement.textContent = prev || 'Restart';
+    }, 6000);
+  } else {
+    clearTimeout(restartTimer);
+    restartPending = false;
+    btnElement.classList.remove('confirming');
+    const prev = btnElement.textContent;
+    btnElement.textContent = 'Restarting...';
+    setTimeout(()=> {
+      doRestart();
+      btnElement.textContent = prev || 'Restart';
+    }, 300);
+  }
+}
+function doRestart(){
+  state.cookies = 0;
+  state.totalEarned = 0;
+  state.bought = 0;
+  state.multiplier = 1;
+  state.prestigePoints = 0;
+  state.prestigeMultiplier = 1;
+  state.clickValueBonus = 0;
+  state.frenzyActive = false;
+  state.items.forEach(it=>{
+    it.count = 0;
+    it.price = it.basePrice;
+    (it.upgrades || []).forEach(u=>{ u.bought = 0; });
+  });
+  state.prodUpgrades.forEach(u=>{ u.bought = 0; });
+  boughtTechs.clear();
+  saveGame(); updateUI(); alert('Game restarted.');
+}
+
+// --- Golden cookie scheduling & behavior ---
+function randomSpawnDelay(){
+  return GOLD_SPAWN_MIN_MS + Math.floor(Math.random() * (GOLD_SPAWN_MAX_MS - GOLD_SPAWN_MIN_MS));
+}
+let goldSpawnTimer = null;
+let goldExpireTimer = null;
+function scheduleNextGolden(){
+  if(goldSpawnTimer) clearTimeout(goldSpawnTimer);
+  goldSpawnTimer = setTimeout(()=> spawnGolden(), randomSpawnDelay());
+}
+function spawnGolden(){
+  positionGoldenAtRandom();
+  goldenEl.classList.remove('hidden');
+  goldenEl.classList.add('blink');
+  goldenEl.setAttribute('aria-hidden','false');
+  state.goldenPresent = true;
+  state.goldenExpiresAt = Date.now() + GOLD_VISIBLE_MS;
+  if(goldExpireTimer) clearTimeout(goldExpireTimer);
+  goldExpireTimer = setTimeout(()=> { hideGolden(); scheduleNextGolden(); }, GOLD_VISIBLE_MS);
+}
+function hideGolden(){
+  goldenEl.classList.add('hidden');
+  goldenEl.classList.remove('blink');
+  goldenEl.setAttribute('aria-hidden','true');
+  state.goldenPresent = false;
+  state.goldenExpiresAt = 0;
+  if(goldExpireTimer){ clearTimeout(goldExpireTimer); goldExpireTimer = null; }
+}
+function positionGoldenAtRandom(){
+  const wrapRect = cookieWrap.getBoundingClientRect();
+  const cookieRect = cookieBtn.getBoundingClientRect();
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 80 + Math.random() * 60;
+  const cx = cookieRect.left + cookieRect.width/2;
+  const cy = cookieRect.top + cookieRect.height/2;
+  const gx = cx + Math.cos(angle) * radius;
+  const gy = cy + Math.sin(angle) * radius;
+  const parentRect = cookieWrap.getBoundingClientRect();
+  const left = gx - parentRect.left - (goldenEl.offsetWidth || 68) / 2;
+  const top = gy - parentRect.top - (goldenEl.offsetHeight || 68) / 2;
+  goldenEl.style.left = (left) + 'px';
+  goldenEl.style.top = (top) + 'px';
+}
+goldenEl.addEventListener('click', (e) => {
+  if(!state.goldenPresent) return;
+  hideGolden();
+  scheduleNextGolden();
+  const roll = Math.random();
+  if(roll < 0.5){
+    const gain = Math.floor(state.cookies * 0.25);
+    state.cookies += gain;
+    state.totalEarned += gain;
+    flashProductionText(`Golden Cookie: +${compact(gain)} cookies`);
+  } else {
+    startFrenzy();
+    flashProductionText('Golden Cookie: Frenzy! 5× for 1 minute');
+  }
+  updateUI();
+});
+goldenEl.setAttribute('tabindex','0');
+goldenEl.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') goldenEl.click(); });
+
+// --- Frenzy handling ---
+let frenzyTimer = null;
+function startFrenzy(){
+  if(state.frenzyActive){
+    state.frenzyExpiresAt = Date.now() + FRENZY_MS;
+    if(frenzyTimer) clearTimeout(frenzyTimer);
+    frenzyTimer = setTimeout(endFrenzy, FRENZY_MS);
+    return;
+  }
+  state.frenzyActive = true;
+  state.frenzyExpiresAt = Date.now() + FRENZY_MS;
+  cookieBtn.classList.add('frenzy');
+  computeCPS();
+  updateUI();
+  if(frenzyTimer) clearTimeout(frenzyTimer);
+  frenzyTimer = setTimeout(endFrenzy, FRENZY_MS);
+}
+function endFrenzy(){
+  state.frenzyActive = false;
+  state.frenzyExpiresAt = 0;
+  cookieBtn.classList.remove('frenzy');
+  computeCPS();
+  updateUI();
+  if(frenzyTimer){ clearTimeout(frenzyTimer); frenzyTimer = null; }
+}
+
+// --- Flash message for short feedback ---
+let prodFlashTimer = null;
+function flashProductionText(msg){
+  const prev = productionText.textContent;
+  productionText.textContent = msg;
+  if(prodFlashTimer) clearTimeout(prodFlashTimer);
+  prodFlashTimer = setTimeout(()=> { productionText.textContent = prev; prodFlashTimer = null; }, 2500);
+}
+
+// --- Cookie click & tick ---
+cookieBtn.addEventListener('click', ()=>{
+  const clickVal = (1 + state.clickValueBonus) * state.multiplier * state.prestigeMultiplier * (state.frenzyActive ? FRENZY_MULT : 1);
+  state.cookies += clickVal;
+  state.totalEarned += clickVal;
+  cookieBtn.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:160,easing:'ease-out'});
+  updateUI();
+});
+state.lastTick = Date.now();
+setInterval(()=>{
+  const now = Date.now();
+  const dt = (now - state.lastTick) / 1000;
+  state.lastTick = now;
+  if(state.cps > 0){
+    const gain = state.cps * dt;
+    state.cookies += gain;
+    state.totalEarned += gain;
+  }
+  if(state.goldenPresent && Date.now() > state.goldenExpiresAt) hideGolden();
+  if(state.frenzyActive && Date.now() > state.frenzyExpiresAt) endFrenzy();
+  updateUI();
+  if(techBackdrop.classList.contains('open')) setTimeout(drawConnectors, 40);
+}, 250);
+
+// --- Save / Load ---
+function saveGame(){
+  try{
+    const snapshot = {
+      cookies: state.cookies,
+      totalEarned: state.totalEarned,
+      bought: state.bought,
+      multiplier: state.multiplier,
+      prestigePoints: state.prestigePoints,
+      prestigeMultiplier: state.prestigeMultiplier,
+      clickValueBonus: state.clickValueBonus,
+      frenzyActive: state.frenzyActive,
+      frenzyExpiresAt: state.frenzyExpiresAt,
+      boughtTechs: Array.from(boughtTechs),
+      items: state.items.map(it=>({id:it.id, price:it.price, count:it.count, basePrice:it.basePrice, cps:it.cps, upgrades:(it.upgrades||[]).map(u=>({id:u.id, price:u.price, bought:u.bought})) })),
+      prodUpgrades: state.prodUpgrades.map(u=>({id:u.id, price:u.price, bought:u.bought}))
+    };
+    localStorage.setItem('cc_full_with_golden', JSON.stringify(snapshot));
+  }catch(e){ console.error(e); }
+}
+function loadGame(){
+  try{
+    const raw = localStorage.getItem('cc_full_with_golden');
+    if(!raw) return;
+    const snap = JSON.parse(raw);
+    state.cookies = snap.cookies ?? state.cookies;
+    state.totalEarned = snap.totalEarned ?? state.totalEarned;
+    state.bought = snap.bought ?? state.bought;
+    state.multiplier = snap.multiplier ?? state.multiplier;
+    state.prestigePoints = snap.prestigePoints ?? state.prestigePoints;
+    state.prestigeMultiplier = snap.prestigeMultiplier ?? state.prestigeMultiplier;
+    state.clickValueBonus = snap.clickValueBonus ?? state.clickValueBonus;
+    state.frenzyActive = snap.frenzyActive ?? state.frenzyActive;
+    state.frenzyExpiresAt = snap.frenzyExpiresAt ?? 0;
+    (snap.items || []).forEach(si=>{
+      const it = state.items.find(x=>x.id===si.id);
+      if(it){
+        it.count = si.count ?? it.count;
+        it.price = si.price ?? it.price;
+        it.basePrice = si.basePrice ?? it.basePrice;
+        it.cps = si.cps ?? it.cps;
+        si.upgrades?.forEach(uu=>{ const u = it.upgrades?.find(x=>x.id===uu.id); if(u){ u.bought = uu.bought ?? u.bought; u.price = uu.price ?? u.price; }});
+      }
+    });
+    (snap.prodUpgrades || []).forEach(p=>{ const pp = state.prodUpgrades.find(x=>x.id===p.id); if(pp){ pp.bought = p.bought ?? pp.bought; pp.price = p.price ?? pp.price; }});
+    (snap.boughtTechs || []).forEach(id => boughtTechs.add(id));
+    if(state.frenzyActive && state.frenzyExpiresAt > Date.now()){
+      cookieBtn.classList.add('frenzy');
+    } else {
+      state.frenzyActive = false;
+      state.frenzyExpiresAt = 0;
+    }
+    computeCPS();
+  }catch(e){ console.error(e); }
+}
+
+// --- UI update ---
+function updateUI(){
+  computeCPS();
+  cookiesEl.textContent = compact(state.cookies);
+  productionText.textContent = `${compact(state.cookies)} cookies · CPS: ${compact(state.cps || 0)}`;
+  multDisplay.textContent = 'Production multiplier: x' + (state.multiplier * state.prestigeMultiplier * (state.frenzyActive ? FRENZY_MULT : 1)).toFixed(3);
+  boughtEl.textContent = compact(state.bought);
+  totalEl.textContent = compact(state.totalEarned);
+  footerOwned.textContent = compact(state.bought);
+  footerTotal.textContent = compact(state.totalEarned);
+  prestigePointsEl.textContent = state.prestigePoints;
+  modalPrestige.textContent = state.prestigePoints;
+  if(panel.classList.contains('open') && currentTab === 'rebirth') renderRebirthTab();
+  if(techBackdrop.classList.contains('open')) renderTechTree();
+}
+
+// --- Accessibility & init ---
+document.addEventListener('keydown', e=> { if(e.key === 'Escape'){ if(techBackdrop.classList.contains('open')) closeTechModal(); else closePanel(); } });
+goldenEl.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') goldenEl.click(); });
+
+loadGame();
+setTab('production');
+updateUI();
+scheduleNextGolden();
+window.addEventListener('resize', ()=> { if(state.goldenPresent) positionGoldenAtRandom(); });
+
+</script>
+</body>
+</html>
